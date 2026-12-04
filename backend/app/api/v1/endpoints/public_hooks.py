@@ -66,6 +66,7 @@ async def receive_hook(
     event = await webhook_service.ingest_event(
         session=db,
         bin_id=bin_uuid,
+        workspace_id=bin_row.workspace_id,
         http_method=request.method,
         headers=headers,
         payload=payload,

@@ -7,19 +7,31 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
+from app.api.ws.telemetry_ws import router as ws_router
 from app.core.config import settings
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: arranque del motor de health-checks (DB/Redis son lazy)
+    # Startup: motor de health-checks + listener Redis del WebSocket
+    from app.api.ws.connection_manager import manager
+    from app.api.ws.telemetry_ws import redis_listener
     from app.engine.scheduler import scheduler_loop
 
     scheduler_task = asyncio.create_task(scheduler_loop(), name="pulseops-scheduler")
+    listener_task = asyncio.create_task(redis_listener(), name="pulseops-ws-listener")
     try:
         yield
     finally:
-        # Shutdown: cancela el scheduler y espera su limpieza antes de dispose
+        # Shutdown en orden: listener Redis → sockets WS → scheduler → engine
+        listener_task.cancel()
+        try:
+            await listener_task
+        except asyncio.CancelledError:
+            pass
+
+        await manager.shutdown()
+
         scheduler_task.cancel()
         try:
             await scheduler_task
@@ -48,6 +60,7 @@ app.add_middleware(
 )
 
 app.include_router(api_router, prefix=settings.api_v1_prefix)
+app.include_router(ws_router)
 
 
 @app.get("/health", tags=["health"])

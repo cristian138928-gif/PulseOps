@@ -26,6 +26,7 @@ async def get_active_bin(session: AsyncSession, bin_id: uuid.UUID) -> WebhookBin
 async def ingest_event(
     session: AsyncSession,
     bin_id: uuid.UUID,
+    workspace_id: uuid.UUID,
     http_method: str,
     headers: dict[str, Any],
     payload: Any,
@@ -51,6 +52,7 @@ async def ingest_event(
                 "type": "webhook.event",
                 "event_id": str(event.id),
                 "bin_id": str(bin_id),
+                "workspace_id": str(workspace_id),
                 "http_method": event.http_method,
                 "source_ip": source_ip,
                 "received_at": event.received_at.isoformat() if event.received_at else None,
