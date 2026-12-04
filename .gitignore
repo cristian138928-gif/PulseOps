@@ -1,0 +1,28 @@
+# Entornos y dependencias
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Secretos / configuración local
+.env
+.env.*
+!.env.example
+
+# Cachés y artefactos
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node / frontend
+node_modules/
+dist/
+
+# Editores y SO
+.idea/
+.vscode/
+desktop.ini
+Thumbs.db
